@@ -1,12 +1,13 @@
 import "./index.css";
 import { JoinForm } from "./JoinForm";
+import logoUrl from "./assets/niva-club-logo.png";
 
 export function App() {
   return (
     <main className="page">
       <header className="header">
         <a className="brand" href="/" aria-label="Ниваклуб Новосибирск — главная">
-          НИВАКЛУБ <span>НОВОСИБИРСК</span>
+          <img src={logoUrl} alt="Ниваклуб Новосибирск" />
         </a>
       </header>
       <section className="intro" aria-labelledby="title">
