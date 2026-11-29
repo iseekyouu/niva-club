@@ -1,4 +1,5 @@
 import "./index.css";
+import { JoinForm } from "./JoinForm";
 
 export function App() {
   return (
@@ -15,8 +16,9 @@ export function App() {
           Клуб любителей Нивы в Новосибирске. Выезды, встречи
           и взаимовыручка — нас объединяет больше, чем автомобиль.
         </p>
-        <p className="notice">Готовим новый сайт клуба.</p>
+        <a className="intro-link" href="#join">Вступить в клуб</a>
       </section>
+      <JoinForm />
       <footer>Ниваклуб Новосибирск · nivansk.ru</footer>
     </main>
   );
