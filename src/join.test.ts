@@ -93,3 +93,16 @@ test("generates a stable row identifier and timestamp", () => {
   expect(result.ok && result.value.submittedAt).toBe("2026-01-02T03:04:05.000Z");
   expect(idCalls).toBe(1);
 });
+
+test("keeps a valid client submission identifier across retries", () => {
+  const submissionId = "123e4567-e89b-42d3-a456-426614174000";
+  const first = validateJoinSubmission({ ...completeSubmission, submissionId });
+  const retry = validateJoinSubmission({ ...completeSubmission, submissionId });
+
+  expect(first.ok && first.value.submissionId).toBe(submissionId);
+  expect(retry.ok && retry.value.submissionId).toBe(submissionId);
+  expect(validateJoinSubmission({ ...completeSubmission, submissionId: "not-an-id" })).toEqual({
+    ok: false,
+    errors: { submissionId: "invalid" },
+  });
+});

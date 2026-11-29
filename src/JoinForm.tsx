@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { MEETING_COUNTS, type MeetingCount } from "./join";
 
 export interface JoinFormValues {
+  submissionId: string;
   fullName: string;
   contact: string;
   district: string;
@@ -26,17 +27,20 @@ export interface JoinFormProps {
   submit?: JoinSubmit;
 }
 
-const initialValues: JoinFormValues = {
-  fullName: "",
-  contact: "",
-  district: "",
-  birthDate: "",
-  meetingCount: "ни разу",
-  vehicle: "",
-  wantsMaxGroup: false,
-  consent: false,
-  website: "",
-};
+function createInitialValues(): JoinFormValues {
+  return {
+    submissionId: crypto.randomUUID(),
+    fullName: "",
+    contact: "",
+    district: "",
+    birthDate: "",
+    meetingCount: "ни разу",
+    vehicle: "",
+    wantsMaxGroup: false,
+    consent: false,
+    website: "",
+  };
+}
 
 const GENERIC_FAILURE = "Не удалось отправить заявку. Попробуйте ещё раз.";
 const SAFE_FAILURE_MESSAGES = new Set([
@@ -87,7 +91,7 @@ export function createJoinSubmissionController(submit: JoinSubmit) {
 }
 
 export function JoinForm({ submit = submitJoinForm }: JoinFormProps) {
-  const [values, setValues] = useState<JoinFormValues>(initialValues);
+  const [values, setValues] = useState<JoinFormValues>(createInitialValues);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
   const controller = useMemo(() => createJoinSubmissionController(submit), [submit]);
@@ -108,7 +112,7 @@ export function JoinForm({ submit = submitJoinForm }: JoinFormProps) {
     setMessage(result.message);
     if (result.ok) {
       setStatus("success");
-      setValues(initialValues);
+      setValues(createInitialValues());
     } else {
       setStatus("error");
     }

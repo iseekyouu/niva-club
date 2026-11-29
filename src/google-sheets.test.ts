@@ -104,3 +104,31 @@ test("returns a generic error when Google rejects the append", async () => {
 
   await expect(writer.append(submission)).rejects.toThrow("Unable to save membership request");
 });
+
+test("times out and aborts stalled access-token acquisition", async () => {
+  let aborted = false;
+  const writer = createSheetsWriter(readSheetsConfig(env), {
+    timeoutMs: 5,
+    getAccessToken: (signal) => new Promise((_resolve, reject) => {
+      signal.addEventListener("abort", () => {
+        aborted = true;
+        reject(signal.reason);
+      }, { once: true });
+    }),
+  });
+  const submission: ValidatedJoinSubmission = {
+    submittedAt: "2026-11-29T08:00:00.000Z",
+    submissionId: "submission-123",
+    fullName: "Иван Петров",
+    contact: "+7 900 000-00-00",
+    district: "Заельцовский",
+    birthDate: "1990-05-17",
+    meetingCount: "ни разу",
+    vehicle: "Lada Niva",
+    wantsMaxGroup: false,
+    consent: true,
+  };
+
+  await expect(writer.append(submission)).rejects.toThrow("Unable to save membership request");
+  expect(aborted).toBe(true);
+});

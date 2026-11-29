@@ -144,6 +144,16 @@ test("rate limiter keeps separate client IP buckets", () => {
   expect(limiter.consume("203.0.113.11", 2_000)).toBe(true);
 });
 
+test("rate limiter evicts expired client buckets when new traffic arrives", () => {
+  const limiter = createRateLimiter({ limit: 3, windowMs: 100 });
+  limiter.consume("203.0.113.10", 0);
+  limiter.consume("203.0.113.11", 50);
+  expect(limiter.size).toBe(2);
+
+  limiter.consume("203.0.113.12", 101);
+  expect(limiter.size).toBe(2);
+});
+
 test("POST /api/join blocks the fourth accepted attempt for one client", async () => {
   const stored: ValidatedJoinSubmission[] = [];
   const handler = createApiHandler({
@@ -161,4 +171,59 @@ test("POST /api/join blocks the fourth accepted attempt for one client", async (
     message: "Слишком много попыток. Попробуйте позже.",
   });
   expect(stored).toHaveLength(3);
+});
+
+test("POST /api/join rejects oversized streamed and non-object JSON bodies", async () => {
+  const handler = createApiHandler({ writer: { append: async () => {} } });
+  let cancelled = false;
+  let chunk = 0;
+  const oversized = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      chunk += 1;
+      controller.enqueue(new TextEncoder().encode(chunk === 1 ? "x".repeat(17_000) : "tail"));
+      if (chunk === 2) controller.close();
+    },
+    cancel() { cancelled = true; },
+  });
+  const oversizedRequest = new Request("http://localhost/api/join", {
+    method: "POST",
+    body: oversized,
+  });
+
+  expect((await handler(oversizedRequest)).status).toBe(400);
+  expect(cancelled).toBe(true);
+  const nonObject = await handler(joinRequest([]));
+  expect(nonObject.status).toBe(400);
+  expect(await nonObject.json()).toEqual({
+    ok: false,
+    message: "Проверьте данные анкеты",
+    errors: { form: "invalid" },
+  });
+});
+
+test("POST /api/join reuses a client identifier after a lost success response", async () => {
+  const stored: ValidatedJoinSubmission[] = [];
+  let loseFirstResponse = true;
+  const handler = createApiHandler({
+    writer: {
+      append: async (submission) => {
+        stored.push(submission);
+        if (loseFirstResponse) {
+          loseFirstResponse = false;
+          throw new Error("response lost after append");
+        }
+      },
+    },
+  });
+  const retryableBody = {
+    ...validBody,
+    submissionId: "123e4567-e89b-42d3-a456-426614174000",
+  };
+
+  expect((await handler(joinRequest(retryableBody), "203.0.113.20")).status).toBe(503);
+  expect((await handler(joinRequest(retryableBody), "203.0.113.20")).status).toBe(201);
+  expect(stored.map((submission) => submission.submissionId)).toEqual([
+    retryableBody.submissionId,
+    retryableBody.submissionId,
+  ]);
 });

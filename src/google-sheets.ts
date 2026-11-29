@@ -18,8 +18,9 @@ export interface SheetsWriter {
 export type SheetsFetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 export interface SheetsDependencies {
-  getAccessToken?: () => Promise<string>;
+  getAccessToken?: (signal: AbortSignal) => Promise<string>;
   fetch?: SheetsFetch;
+  timeoutMs?: number;
 }
 
 export class SheetsConfigurationError extends Error {
@@ -76,11 +77,18 @@ export function createSheetsWriter(
 ): SheetsWriter {
   const fetchImpl = dependencies.fetch ?? globalThis.fetch;
   const getAccessToken = dependencies.getAccessToken ?? (() => createAccessToken(config));
+  const timeoutMs = dependencies.timeoutMs ?? APPEND_TIMEOUT_MS;
 
   return {
     async append(submission) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(new DOMException("Timed out", "TimeoutError")), timeoutMs);
+      const aborted = new Promise<never>((_resolve, reject) => {
+        controller.signal.addEventListener("abort", () => reject(controller.signal.reason), { once: true });
+      });
+
       try {
-        const token = await getAccessToken();
+        const token = await Promise.race([getAccessToken(controller.signal), aborted]);
         const url = new URL(
           `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(config.sheetId)}/values/${encodeURIComponent(config.range)}:append`,
         );
@@ -107,13 +115,15 @@ export function createSheetsWriter(
               "новая",
             ]],
           }),
-          signal: AbortSignal.timeout(APPEND_TIMEOUT_MS),
+          signal: controller.signal,
         });
 
         if (!response.ok) throw new SheetsWriteError();
       } catch (error) {
         if (error instanceof SheetsWriteError) throw error;
         throw new SheetsWriteError();
+      } finally {
+        clearTimeout(timeout);
       }
     },
   };

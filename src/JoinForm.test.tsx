@@ -8,6 +8,7 @@ import {
 } from "./JoinForm";
 
 const values: JoinFormValues = {
+  submissionId: "123e4567-e89b-42d3-a456-426614174000",
   fullName: "Иван Петров",
   contact: "+7 900 000-00-00",
   district: "Заельцовский",

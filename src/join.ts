@@ -3,6 +3,7 @@ export const MEETING_COUNTS = ["ни разу", "один раз", "два ра�
 export type MeetingCount = (typeof MEETING_COUNTS)[number];
 
 export interface JoinSubmission {
+  submissionId?: string;
   fullName: string;
   contact: string;
   district: string;
@@ -30,6 +31,8 @@ const TEXT_LIMITS = {
   district: 120,
   vehicle: 120,
 } as const;
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -104,6 +107,14 @@ export function validateJoinSubmission(
     normalized.wantsMaxGroup = input.wantsMaxGroup === true;
   }
 
+  if (input.submissionId !== undefined) {
+    if (typeof input.submissionId !== "string" || !UUID_PATTERN.test(input.submissionId)) {
+      errors.submissionId = "invalid";
+    } else {
+      normalized.submissionId = input.submissionId.toLowerCase();
+    }
+  }
+
   if (Object.keys(errors).length > 0) {
     return { ok: false, errors };
   }
@@ -112,7 +123,7 @@ export function validateJoinSubmission(
     ok: true,
     value: {
       submittedAt: now.toISOString(),
-      submissionId: idFactory(),
+      submissionId: normalized.submissionId ?? idFactory(),
       fullName: normalized.fullName!,
       contact: normalized.contact!,
       district: normalized.district!,

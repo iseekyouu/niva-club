@@ -9,6 +9,7 @@ const UNAVAILABLE = { ok: false, message: "Сервис временно нед�
 const TOO_MANY = { ok: false, message: "Слишком много попыток. Попробуйте позже." } as const;
 
 export interface RateLimiter {
+  readonly size: number;
   consume(key: string, now?: number): boolean;
 }
 
@@ -29,7 +30,11 @@ export function createRateLimiter({ limit, windowMs }: RateLimiterOptions): Rate
   const buckets = new Map<string, { startedAt: number; count: number }>();
 
   return {
+    get size() { return buckets.size; },
     consume(key, now = Date.now()) {
+      for (const [bucketKey, bucketValue] of buckets) {
+        if (now - bucketValue.startedAt >= windowMs) buckets.delete(bucketKey);
+      }
       const bucket = buckets.get(key);
       if (!bucket || now - bucket.startedAt >= windowMs) {
         buckets.set(key, { startedAt: now, count: 1 });
@@ -48,10 +53,23 @@ async function readBoundedJson(request: Request): Promise<unknown> {
     throw new Error("invalid body");
   }
 
-  const body = await request.text();
-  if (new TextEncoder().encode(body).byteLength > MAX_JSON_BYTES) {
-    throw new Error("invalid body");
+  if (!request.body) throw new Error("invalid body");
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let body = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_JSON_BYTES) {
+      await reader.cancel();
+      throw new Error("invalid body");
+    }
+    body += decoder.decode(value, { stream: true });
   }
+  body += decoder.decode();
   return JSON.parse(body);
 }
 
