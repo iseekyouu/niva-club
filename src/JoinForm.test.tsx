@@ -43,6 +43,9 @@ test("renders every membership field, consent, honeypot, and submit button", () 
   expect(html).toContain("Сколько раз были на встречах");
   expect(html).toContain("Каким автомобилем владеете");
   expect(html).toContain("Хочу в MAX-группу Ниваклуба");
+  expect(html).toContain("200 рублей ежемесячно");
+  expect(html).toContain("Найти меня по номеру телефона");
+  expect(html).toContain("Пригласить в чат");
   expect(html).toContain("Согласен на обработку персональных данных");
   expect(html).toContain("type=" + '"checkbox"');
   expect(html).toContain("Вступить в Ниваклуб");

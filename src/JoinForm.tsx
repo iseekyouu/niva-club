@@ -159,10 +159,16 @@ export function JoinForm({ submit = submitJoinForm }: JoinFormProps) {
           <input id="vehicle" name="vehicle" value={values.vehicle} onChange={(event) => update("vehicle", event.target.value)} maxLength={120} placeholder="Марка и модель" required />
         </div>
 
-        <label className="check-field form-field--wide">
-          <input name="wantsMaxGroup" type="checkbox" checked={values.wantsMaxGroup} onChange={(event) => update("wantsMaxGroup", event.target.checked)} />
-          <span>Хочу в MAX-группу Ниваклуба</span>
-        </label>
+        <div className="max-group form-field--wide">
+          <label className="check-field">
+            <input name="wantsMaxGroup" type="checkbox" checked={values.wantsMaxGroup} onChange={(event) => update("wantsMaxGroup", event.target.checked)} />
+            <span>Хочу в MAX-группу Ниваклуба <small>платная подписка — 200 рублей ежемесячно</small></span>
+          </label>
+          <p className="field-note">
+            Чтобы мы могли добавить вас в чат, в настройках безопасности MAX установите
+            «Найти меня по номеру телефона» — «могут все» и «Пригласить в чат» — «могут все».
+          </p>
+        </div>
 
         <label className="check-field form-field--wide">
           <input name="consent" type="checkbox" checked={values.consent} onChange={(event) => update("consent", event.target.checked)} required />
