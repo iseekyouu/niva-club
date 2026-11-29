@@ -52,7 +52,7 @@ function isRealIsoDate(value: string): boolean {
 export function validateJoinSubmission(
   input: unknown,
   now = new Date(),
-  idFactory = () => crypto.randomUUID(),
+  idFactory: () => string = () => crypto.randomUUID(),
 ): JoinValidationResult {
   if (!isRecord(input)) {
     return { ok: false, errors: { form: "invalid" } };

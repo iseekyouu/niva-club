@@ -15,9 +15,11 @@ export interface SheetsWriter {
   append(submission: ValidatedJoinSubmission): Promise<void>;
 }
 
+export type SheetsFetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+
 export interface SheetsDependencies {
   getAccessToken?: () => Promise<string>;
-  fetch?: typeof fetch;
+  fetch?: SheetsFetch;
 }
 
 export class SheetsConfigurationError extends Error {
