@@ -1,14 +1,43 @@
+import whatsappQrUrl from "./assets/whatsapp-qr.svg";
+
 const benefits = [
-  "приятное общение с единомышленниками",
-  "ежемесячные встречи",
-  "мероприятия",
-  "экспедиции",
-  "соревнования",
-  "советы по ремонту и эксплуатации",
-  "помощь и взаимовыручка",
+  {
+    title: "приятное общение с единомышленниками",
+    text: "Люди, которым не нужно объяснять, почему Нива — это не просто машина.",
+  },
+  {
+    title: "ежемесячные встречи",
+    text: "Регулярно собираемся вживую: знакомимся, делимся новостями и планами.",
+  },
+  {
+    title: "мероприятия",
+    text: "Клубные праздники и совместные события в течение всего года.",
+  },
+  {
+    title: "экспедиции",
+    text: "Дальние выезды колонной туда, куда одному ехать страшно или скучно.",
+  },
+  {
+    title: "соревнования",
+    text: "Возможность проверить себя и машину в дружеской борьбе.",
+  },
+  {
+    title: "советы по ремонту и эксплуатации",
+    text: "Опыт многих владельцев: подскажут, что сломалось и как это починить.",
+  },
+  {
+    title: "помощь и взаимовыручка",
+    text: "Застрял или сломался — свои помогут.",
+  },
 ];
 
-const hashtags = [
+const joinSteps = [
+  { title: "Заполни анкету", text: "Пара минут: имя, контакт, район и на чём ездишь." },
+  { title: "Мы свяжемся с тобой", text: "Организаторы напишут или позвонят и всё расскажут." },
+  { title: "Приходи на встречу", text: "Знакомься вживую — и вперёд, в первый выезд." },
+];
+
+export const hashtags = [
   "#ниваклуб",
   "#ниваклубнск",
   "#большежогова",
@@ -21,65 +50,69 @@ const hashtags = [
   "#тольковперед",
 ];
 
-function vkSearchUrl(tag: string) {
+export function vkSearchUrl(tag: string) {
   return `https://vk.com/feed?section=search&q=${encodeURIComponent(tag)}`;
 }
 
 export function Benefits() {
   return (
     <section className="benefits" id="benefits" aria-labelledby="benefits-title">
-      <div className="section-heading">
-        <p className="section-number">01</p>
-        <div>
-          <p className="eyebrow eyebrow--dark">Вместе интереснее</p>
-          <h2 id="benefits-title">Вступай в клуб.<br />С нами весело.</h2>
-        </div>
+      <div className="benefits__heading">
+        <p className="eyebrow eyebrow--dark">Вместе интереснее</p>
+        <h2 id="benefits-title">Вступай в клуб — с нами весело</h2>
       </div>
-      <ol className="benefit-list">
+      <ol className="benefit-grid">
         {benefits.map((benefit, index) => (
-          <li key={benefit}>
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            {benefit}
+          <li key={benefit.title}>
+            <span className="benefit-grid__number">{String(index + 1).padStart(2, "0")}</span>
+            <strong>{benefit.title}</strong>
+            <p>{benefit.text}</p>
           </li>
         ))}
+        <li className="benefit-grid__cta">
+          <strong>Всё это — для участников клуба</strong>
+          <a className="button-dark" href="#join">Хочу в клуб</a>
+        </li>
       </ol>
     </section>
   );
 }
 
-export function Community() {
+export function JoinSteps() {
   return (
-    <section className="community" id="community" aria-labelledby="community-title">
-      <div className="community__copy">
-        <p className="eyebrow">Клуб в сети</p>
-        <h2 id="community-title">Смотри, как мы ездим,<br />встречаемся и отдыхаем.</h2>
-        <a className="social-link" href="https://vk.com/nivansk_ru" target="_blank" rel="noreferrer">
-          Мы ВКонтакте <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-      <div className="tag-list" aria-label="Хештеги клуба">
-        {hashtags.map((tag) => (
-          <a key={tag} href={vkSearchUrl(tag)} target="_blank" rel="noreferrer">{tag}</a>
-        ))}
-      </div>
-    </section>
+    <ol className="step-list" id="how-to-join" aria-label="Как вступить">
+      {joinSteps.map((step, index) => (
+        <li key={step.title}>
+          <span className="step-list__number">{index + 1}</span>
+          <div>
+            <strong>{step.title}</strong>
+            <p>{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }
 
 export function Contacts() {
   return (
     <section className="contacts" id="contacts" aria-labelledby="contacts-title">
-      <div>
-        <p className="eyebrow eyebrow--dark">Всегда на связи</p>
-        <h2 id="contacts-title">Есть вопрос?<br />Позвони или напиши.</h2>
-        <p>Мы всегда рады общению, новым участникам и сотрудничеству.</p>
-      </div>
-      <div className="contact-actions">
+      <div className="contacts__copy">
+        <p className="eyebrow">Всегда на связи</p>
+        <h2 id="contacts-title">Есть вопрос? Позвони или напиши</h2>
+        <p className="contacts__lead">Мы всегда рады общению, новым участникам и сотрудничеству.</p>
         <a className="contact-phone" href="tel:+79537601162">+7 953 760 11 62</a>
-        <a className="contact-whatsapp" href="https://wa.me/79537601162" target="_blank" rel="noreferrer">
+        <a className="button-primary contact-whatsapp" href="https://wa.me/79537601162" target="_blank" rel="noreferrer">
           Написать в WhatsApp <span aria-hidden="true">↗</span>
         </a>
       </div>
+      <figure className="contact-qr">
+        <img src={whatsappQrUrl} alt="QR-код для чата в WhatsApp: +7 953 760 11 62" width="240" height="240" />
+        <figcaption>
+          <strong>Наведи камеру телефона</strong>
+          <span>и сразу откроется чат в WhatsApp</span>
+        </figcaption>
+      </figure>
     </section>
   );
 }
