@@ -1,6 +1,10 @@
 import { createSheetsWriter, readSheetsConfig } from "./google-sheets";
 import type { SheetsWriter } from "./google-sheets";
 import { validateJoinSubmission } from "./join";
+import { handleGalleryApi } from "./gallery-api";
+import { createRateLimiter, type RateLimiter } from "./rate-limit";
+
+export { createRateLimiter, type RateLimiter, type RateLimiterOptions } from "./rate-limit";
 
 const MAX_JSON_BYTES = 16 * 1024;
 const SUCCESS = { ok: true, message: "Заявка отправлена" } as const;
@@ -8,43 +12,13 @@ const INVALID = { ok: false, message: "Проверьте данные анке�
 const UNAVAILABLE = { ok: false, message: "Сервис временно недоступен. Попробуйте позже." } as const;
 const TOO_MANY = { ok: false, message: "Слишком много попыток. Попробуйте позже." } as const;
 
-export interface RateLimiter {
-  readonly size: number;
-  consume(key: string, now?: number): boolean;
-}
-
-export interface RateLimiterOptions {
-  limit: number;
-  windowMs: number;
-}
-
 export interface ApiDependencies {
   writer?: SheetsWriter;
   env?: Record<string, string | undefined>;
   rateLimiter?: RateLimiter;
   now?: () => Date;
   idFactory?: () => string;
-}
-
-export function createRateLimiter({ limit, windowMs }: RateLimiterOptions): RateLimiter {
-  const buckets = new Map<string, { startedAt: number; count: number }>();
-
-  return {
-    get size() { return buckets.size; },
-    consume(key, now = Date.now()) {
-      for (const [bucketKey, bucketValue] of buckets) {
-        if (now - bucketValue.startedAt >= windowMs) buckets.delete(bucketKey);
-      }
-      const bucket = buckets.get(key);
-      if (!bucket || now - bucket.startedAt >= windowMs) {
-        buckets.set(key, { startedAt: now, count: 1 });
-        return true;
-      }
-      if (bucket.count >= limit) return false;
-      bucket.count += 1;
-      return true;
-    },
-  };
+  gallery?: (request: Request, clientIp?: string) => Promise<Response | null>;
 }
 
 async function readBoundedJson(request: Request): Promise<unknown> {
@@ -92,6 +66,11 @@ export function createApiHandler(dependencies: ApiDependencies = {}) {
     if (pathname === "/api/health") {
       if (request.method !== "GET") return methodNotAllowed("GET");
       return Response.json({ status: "ok" });
+    }
+
+    if (pathname.startsWith("/api/albums") || pathname.startsWith("/api/photos/") || pathname.startsWith("/api/upload/")) {
+      const response = await (dependencies.gallery ?? handleGalleryApi)(request, clientIp);
+      if (response) return response;
     }
 
     if (pathname !== "/api/join") {

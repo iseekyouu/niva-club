@@ -1,0 +1,10 @@
+.env
+.env.*
+node_modules
+.git
+docs
+scripts
+dist
+coverage
+*.test.ts
+*.test.tsx

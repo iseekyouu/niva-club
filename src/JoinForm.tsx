@@ -1,3 +1,4 @@
+import { JoinSteps } from "./ClubContent";
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { MEETING_COUNTS, type MeetingCount } from "./join";
@@ -123,7 +124,7 @@ export function JoinForm({ submit = submitJoinForm }: JoinFormProps) {
       <div className="join__intro">
         <p className="eyebrow">Стать частью клуба</p>
         <h2 id="join-title">Вступить в Ниваклуб</h2>
-        <p>Заполните анкету — организаторы клуба свяжутся с вами.</p>
+        <JoinSteps />
       </div>
 
       <form className="join-form" onSubmit={handleSubmit}>
@@ -164,7 +165,7 @@ export function JoinForm({ submit = submitJoinForm }: JoinFormProps) {
             <input name="wantsMaxGroup" type="checkbox" checked={values.wantsMaxGroup} onChange={(event) => update("wantsMaxGroup", event.target.checked)} />
             <span>Хочу в MAX-группу Ниваклуба <small>платная подписка — 200 рублей ежемесячно</small></span>
           </label>
-          <p className="field-note">
+          <p className="field-note" hidden={!values.wantsMaxGroup}>
             Чтобы мы могли добавить вас в чат, в настройках безопасности MAX установите
             «Найти меня по номеру телефона» — «могут все» и «Пригласить в чат» — «могут все».
           </p>
@@ -172,7 +173,7 @@ export function JoinForm({ submit = submitJoinForm }: JoinFormProps) {
 
         <label className="check-field form-field--wide">
           <input name="consent" type="checkbox" checked={values.consent} onChange={(event) => update("consent", event.target.checked)} required />
-          <span>Согласен на обработку персональных данных</span>
+          <span>Согласен на обработку персональных данных в соответствии с <a href="/privacy" target="_blank" rel="noreferrer">политикой</a></span>
         </label>
 
         <div className="form-trap" aria-hidden="true">
